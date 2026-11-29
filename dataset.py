@@ -25,9 +25,9 @@ class ImageDataset(Dataset):
     encoded labels for classification.
     """
     def __init__(self, csv_file : str) -> None:
-        arr = np.genfromtxt(csv_file, # CSV to MNIST csv
-                            delimiter=',', # CSV is comma-spaced
-                            skip_header=1) # column names, so skip header
+        arr = np.genfromtxt(csv_file,  # CSV to MNIST csv
+                            delimiter=',',  # CSV is comma-spaced
+                            skip_header=1)  # column names, so skip header
 
         # format is the label, then pixel data
         self._labels: Tensor = pyt.from_numpy(arr[:, 0].astype('int64'))
@@ -57,7 +57,7 @@ class WrappedSubset(Dataset):
     """
     A class that wraps around a subset of the dataset with a transformation.
     """
-    def __init__(self, dataset: Subset, transform: Transform=None) -> None:
+    def __init__(self, dataset: Subset, transform: Transform = None) -> None:
         self._dataset = dataset
         self._transform = transform
 
@@ -71,7 +71,8 @@ class WrappedSubset(Dataset):
         return img, label
 
 
-def split_data(to_split: ImageDataset, reserve_train: int) -> tuple[Subset, Subset]:
+def split_data(to_split: ImageDataset, reserve_train: int)\
+        -> tuple[Subset, Subset]:
     """
     Given a Dataset object and a number of images to reserve for training,
     return a subset for training and a subset for testing.
