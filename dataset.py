@@ -24,7 +24,7 @@ class ImageDataset(Dataset):
     In this case, hardcoded to be formatted as MNIST data and one-hot
     encoded labels for classification.
     """
-    def __init__(self, csv_file : str) -> None:
+    def __init__(self, csv_file: str) -> None:
         arr = np.genfromtxt(csv_file,  # CSV to MNIST csv
                             delimiter=',',  # CSV is comma-spaced
                             skip_header=1)  # column names, so skip header
