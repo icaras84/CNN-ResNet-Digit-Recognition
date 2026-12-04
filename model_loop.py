@@ -5,16 +5,16 @@ CSE 163
 This file contains the class needed to run a training loop and
 evaluation loop.
 """
-from typing import Any, Literal, TypedDict
+from typing import TypedDict, Optional
 
 import torch
 import torch.nn as nn
 import torch.optim as optim
+from torch import Tensor
 from torch.utils.data import DataLoader
 
-from custom_dataset import *
-from unified_network import UnifiedNetwork
 from event_publisher import EventPublisher
+from unified_network import UnifiedNetwork
 
 # custom type for readability
 RunDevice = torch.device
@@ -134,7 +134,7 @@ class EpochLoop:
         self._eval_loader: DataLoader = eval_loader
         self._optimizer: OptimizerType = optimizer
         self._criterion: nn.Module = criterion
-        self._device = pyt.device(device)
+        self._device = torch.device(device)
 
         # out-source logging of loss, accuracy, and the confusion matrix
         self._logger: Optional[EventPublisher[EpochLogType]] = logger
@@ -194,7 +194,8 @@ class EpochLoop:
         """
         self._model.eval()
         running_loss = 0.0
-        cm = ConfusionMatrix(num_classes=self._num_classes, device=self._device)
+        cm = ConfusionMatrix(num_classes=self._num_classes,
+                             device=self._device)
         total = 0
 
         for images, labels in self._eval_loader:
@@ -211,8 +212,8 @@ class EpochLoop:
             cm.update(predictions, lbls)
 
             # accumulate loss for this epoch
-            running_loss += self._criterion(logits, lbls).item() \
-                            * imgs.size(0)
+            running_loss += (self._criterion(logits, lbls).item()
+                             * imgs.size(0))
 
             # accumulates how many images data loader goes through
             total += imgs.size(0)
