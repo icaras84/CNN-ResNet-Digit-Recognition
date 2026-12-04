@@ -10,7 +10,9 @@ def validate_dataset(data: ds.ImageDataset) -> None:
 
 
 def validate_split(data: ds.ImageDataset) -> None:
-    pass
+    train_ds, val_ds = ds.split_data(data, 30_000)
+    assert len(train_ds) == 30_000
+    assert len(val_ds) == 12_000
 
 
 def main() -> None:
