@@ -12,4 +12,4 @@ jobs:
           # D102 = missing docstring in public method
           # D103 = missing docstring in public function
           # --exit-zero ensures the workflow warns without failing the build
-          args: "check --select D102,D103 --exit-zero --output-format=github"
+          args: "check --select D102,D103 --output-format=github"
