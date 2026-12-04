@@ -10,7 +10,6 @@ from typing import Callable, Optional
 
 import numpy as np
 import torch as pyt
-import torch.nn.functional as pytf
 from torch import Tensor
 from torch.utils.data import Dataset, random_split, Subset
 
