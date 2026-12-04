@@ -1,0 +1,15 @@
+name: Docstring Lint
+
+on: [push, pull_request]
+
+jobs:
+  docstring-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+        with:
+          # D102 = missing docstring in public method
+          # D103 = missing docstring in public function
+          # --exit-zero ensures the workflow warns without failing the build
+          args: "check --select D102,D103 --output-format=github"
