@@ -34,8 +34,6 @@ class ImageDataset(Dataset):
         self._images: Tensor = pyt.from_numpy(arr[:, 1:]).float()
         self._images = self._images.div(255.0).view(-1, 1, 28, 28)
 
-        self._one_hot_labels: Tensor = pytf.one_hot(self._labels, 10)
-
     def __len__(self) -> int:
         """
         Returns the length of the dataset.
@@ -50,7 +48,7 @@ class ImageDataset(Dataset):
         :return: (image, label)
         """
         output = self._images[index]
-        return output, self._one_hot_labels[index]
+        return output, self._labels[index]
 
 
 class WrappedSubset(Dataset):

@@ -87,7 +87,7 @@ def display_images(images: NDArray, labels: NDArray,
                    indices: list[int]) -> None:
     """
     Given numpy arrays of image data and corresponding labels, displays the
-    labelled images for the given list of indices side-by-side in a grid.
+    labeled images for the given list of indices side-by-side in a grid.
     """
     count = len(indices)
     cols = int(np.ceil(np.sqrt(count)))
