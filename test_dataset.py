@@ -1,4 +1,4 @@
-import dataset as ds
+import custom_dataset as ds
 
 DATA_FILE = "./data/csv/train.csv"
 
@@ -10,7 +10,7 @@ def validate_dataset(data: ds.ImageDataset) -> None:
 
 
 def validate_split(data: ds.ImageDataset) -> None:
-    pass  # placeholder
+    pass
 
 
 def main() -> None:
