@@ -13,6 +13,11 @@ import unified_network as unifn
 
 @torch.no_grad()
 def test_unified_network() -> None:
+    """
+    This function tests the UnifiedNetwork by creating
+    a fake model (untrained) with fake specifications.
+    :return: None
+    """
     stage_spec: list[unifn.StageSpec] = [
         (unifn.ConvolveNetworkBlock, 5, 1, 28, 2),
         (unifn.ConvolveNetworkBlock, 2, 28, 14, 2),
@@ -42,7 +47,7 @@ def test_unified_network() -> None:
     assert nn_model(fake_input).numpy().shape == (1, 10)
 
 
-def main():
+def main() -> None:
     test_unified_network()
     print(f"{os.path.basename(__file__)}: All tests passed.")
 

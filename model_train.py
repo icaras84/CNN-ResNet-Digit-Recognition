@@ -15,7 +15,7 @@ import model_loop as ml
 
 
 def to_unfolded(epoch_metric: ml.EpochLogType)\
-    -> dict[Any, Any]:
+        -> dict[Any, Any]:
     """
     This function does some processing of epoch metrics in order to ready
     them for inputting into a dataframe.
@@ -33,16 +33,34 @@ def to_unfolded(epoch_metric: ml.EpochLogType)\
 
 
 class MetricLogger:
+    """
+    This class is used to log metrics from an epoch of either
+    training or validation of a model from an EpochLoop.
+    """
     def __init__(self) -> None:
         self._metrics: list[ml.EpochLogType] = []
 
     def add_metric(self, metric: ml.EpochLogType) -> None:
+        """
+        Appends the given metric to the metrics list.
+        :param metric:
+        :return:
+        """
         self._metrics.append(metric)
 
     def __str__(self) -> str:
+        """
+        Returns the string representation of the metrics list.
+        :return: string representation of the metrics list
+        """
         return str(self._metrics)
 
     def to_dataframe(self) -> pd.DataFrame:
+        """
+        Returns a DataFrame containing the metrics list
+        that is parquet compatible.
+        :return: DataFrame containing the metrics list
+        """
         data = []
         for metric in self._metrics:
             data.append(to_unfolded(metric))
@@ -51,6 +69,11 @@ class MetricLogger:
         return df
 
     def save_as_parquet(self, path: str) -> None:
+        """
+        Saves the metrics list as a parquet file.
+        :param path: path for file to be saved
+        :return: None
+        """
         df = self.to_dataframe()
         df.to_parquet(path)
 
