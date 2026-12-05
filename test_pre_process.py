@@ -12,7 +12,7 @@ import pre_process
 TRAIN_DATA = 'data/csv/train.csv'
 
 
-def test_csv_to_df():
+def test_csv_to_df() -> None:
     """
     Tests the csv_to_df function.
     """
@@ -23,7 +23,7 @@ def test_csv_to_df():
     assert 'label' in df.columns
 
 
-def test_extract_images():
+def test_extract_images() -> None:
     """
     Tests the extract_image function. Resulting arrays should be equal length
     and labels should only contain values 0-9.
@@ -37,7 +37,7 @@ def test_extract_images():
     assert (np.all((labels >= 0) & (labels < 10)))
 
 
-def test_sample_indices():
+def test_sample_indices() -> None:
     """
     Tests the sample_indices function. Should pick 10 (seeded) random images
     for each digit 0-9 from the data without duplicates.

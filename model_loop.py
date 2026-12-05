@@ -22,6 +22,7 @@ BatchType = tuple[Tensor, Tensor]
 OptimizerType = optim.Optimizer
 StatType = tuple[float, float, Tensor]
 EpochLogType = TypedDict('EpochLogType', {
+    "epoch_num": int,
     "epoch_type": str,
     "epoch_stats": StatType
 })
@@ -221,9 +222,16 @@ class EpochLoop:
         # return statistics of this epoch
         return (running_loss / total,
                 cm.get_accuracy(),
-                cm.get_recall_norm())
+                cm.get_recall_norm().cpu())
 
     def loop(self, epoch_limit: int) -> None:
+        """
+        Method to train and evaluate a model for many epochs, each epoch
+        with metrics (loss, accuracy, recall confusion matrix) reported
+        to the logger.
+        :param epoch_limit: number of epochs to loop
+        :return: None
+        """
         total_epochs = epoch_limit * 2
 
         for epoch in range(total_epochs):
@@ -235,18 +243,6 @@ class EpochLoop:
                 epoch_stats = self.run_eval()
 
             if self._logger:
-                self._logger.publish({"epoch_type": epoch_type,
+                self._logger.publish({"epoch_num": (epoch // 2) + 1,
+                                      "epoch_type": epoch_type,
                                       "epoch_stats": epoch_stats})
-
-
-def clean_stats(stats: list[StatType]) -> list[StatType]:
-    """
-    A function to clean each logged stat of the model
-    (loss, accuracy, confusion matrix).
-    :param stats: a list of stats to clean
-    :return: a list of cleaned stats
-    """
-    output = []
-    for stat in stats:
-        output.append((stat[0], stat[1], stat[2].cpu()))
-    return output

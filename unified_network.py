@@ -17,7 +17,8 @@ class NetworkBlock(nn.Module):
     A subclass of a PyTorch module that specifies what a block's constructor
     parameters are.
     """
-    def __init__(self, in_channels: int, out_channels: int, stride: int = 1):
+    def __init__(self, in_channels: int, out_channels: int, stride: int = 1)\
+            ->None:
         """
         Constructor stub for subclasses.
         :param in_channels: input channels for this block
@@ -31,7 +32,8 @@ class ConvolveNetworkBlock(NetworkBlock):
     """
     A block that processes like a normal convolution layer.
     """
-    def __init__(self, in_channels: int, out_channels: int, stride: int = 1):
+    def __init__(self, in_channels: int, out_channels: int, stride: int = 1)\
+            -> None:
         super().__init__(in_channels, out_channels, stride)
         self._block: nn.Sequential = nn.Sequential(
             # construct a convolution layer (w/o bias)
@@ -57,7 +59,8 @@ class ResidualNetworkBlock(NetworkBlock):
     A block that represents a block in a ResNet. Contains two convolutional
     layers and one passthrough layer.
     """
-    def __init__(self, in_channels: int, out_channels: int, stride: int = 1):
+    def __init__(self, in_channels: int, out_channels: int, stride: int = 1)\
+            -> None:
         super().__init__(in_channels, out_channels, stride)
 
         # reuse the Convolve block because first "layer" of this residual
@@ -115,7 +118,7 @@ class UnifiedNetwork(nn.Module):
                  stage_configs: list[tuple[
                      Type[NetworkBlock], int, int, int, int
                  ]],
-                 num_classes: int):
+                 num_classes: int) -> None:
         super().__init__()
 
         self._stages: nn.Sequential = nn.Sequential()
