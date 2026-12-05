@@ -6,6 +6,7 @@ This file contains code for defining a flexible neural network
 that utilizes blocks and stages to process images.
 """
 
+
 from typing import Type
 
 import torch
@@ -18,7 +19,7 @@ class NetworkBlock(nn.Module):
     parameters are.
     """
     def __init__(self, in_channels: int, out_channels: int, stride: int = 1)\
-            ->None:
+            -> None:
         """
         Constructor stub for subclasses.
         :param in_channels: input channels for this block
@@ -109,15 +110,17 @@ class ResidualNetworkBlock(NetworkBlock):
         return self._activation(out)
 
 
+# Block Type, number of blocks, in channels, out channels, post-block stride
+StageSpec = tuple[Type[NetworkBlock], int, int, int, int]
+
+
 class UnifiedNetwork(nn.Module):
     """
     A neural network that can have stages of arbitrary block types
     of any number.
     """
     def __init__(self,
-                 stage_configs: list[tuple[
-                     Type[NetworkBlock], int, int, int, int
-                 ]],
+                 stage_configs: list[StageSpec],
                  num_classes: int) -> None:
         super().__init__()
 

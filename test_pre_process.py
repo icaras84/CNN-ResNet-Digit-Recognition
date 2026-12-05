@@ -4,10 +4,12 @@ CSE 163
 This program implements tests for some functions in pre_process.py
 """
 
+
 import numpy as np
 import pandas as pd
-
+import os
 import pre_process
+
 
 TRAIN_DATA = 'data/csv/train.csv'
 
@@ -59,7 +61,7 @@ def main() -> None:
     test_csv_to_df()
     test_extract_images()
     test_sample_indices()
-    print('All tests passed!')
+    print(f"{os.path.basename(__file__)}: All tests passed.")
 
 
 if __name__ == "__main__":

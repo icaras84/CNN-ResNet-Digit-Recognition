@@ -1,4 +1,15 @@
+"""
+William Phomphakdee
+CSE 163
+
+This file validates if PyTorch can understand ImageDataset
+as a source to pull input data from.
+"""
+
+
 import custom_dataset as ds
+import os
+
 
 DATA_FILE = "./data/csv/train.csv"
 
@@ -19,6 +30,7 @@ def main() -> None:
     dataset = ds.ImageDataset(DATA_FILE)
     validate_dataset(dataset)
     validate_split(dataset)
+    print(f"{os.path.basename(__file__)}: All tests passed.")
 
 
 if __name__ == "__main__":

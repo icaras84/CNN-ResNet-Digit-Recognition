@@ -5,6 +5,8 @@ CSE 163
 This file contains the class needed to run a training loop and
 evaluation loop.
 """
+
+
 from typing import TypedDict, Optional
 
 import torch
@@ -232,6 +234,7 @@ class EpochLoop:
         :param epoch_limit: number of epochs to loop
         :return: None
         """
+        self._model.to(self._device)
         total_epochs = epoch_limit * 2
 
         for epoch in range(total_epochs):
