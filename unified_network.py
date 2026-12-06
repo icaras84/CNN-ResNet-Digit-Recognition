@@ -7,7 +7,7 @@ that utilizes blocks and stages to process images.
 """
 
 
-from typing import Type, OrderedDict, Any
+from typing import Type
 
 import torch
 import torch.nn as nn
@@ -162,7 +162,7 @@ class UnifiedNetwork(nn.Module):
         """
         return self._post_processing(self._stages(x))
 
-    def get_stage_configs(self):
+    def get_stage_configs(self) -> list[StageSpec]:
         """
         Gets the stage configurations for this network.
         :return: stage configs

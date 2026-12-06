@@ -16,7 +16,7 @@ from torch import Tensor
 from torch.utils.data import DataLoader
 
 from event_publisher import EventPublisher
-from unified_network import UnifiedNetwork, BLOCK_REV_LUT
+from unified_network import UnifiedNetwork
 
 # custom type for readability
 RunDevice = torch.device
@@ -268,8 +268,8 @@ def create_criterion_data(crit_name: str, crit: nn.Module) \
 
 
 def create_checkpoint_dict(model: UnifiedNetwork,
-                      optimizer: torch.optim.Optimizer,
-                      criterion_data: dict, metadata: dict) -> dict:
+                           optimizer: torch.optim.Optimizer,
+                           criterion_data: dict, metadata: dict) -> dict:
     """
     From a model, optimizer, and criterion data dictionary
     (plus other metadata), make a dictionary containing data
