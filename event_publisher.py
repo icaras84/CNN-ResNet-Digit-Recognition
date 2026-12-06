@@ -14,7 +14,7 @@ class EventPublisher[T]:
     A class defining a central point to publish events to and have
     subscribers execute on that event.
     """
-    def __init__(self, subscribers: list[Callable] | None = None):
+    def __init__(self, subscribers: list[Callable] | None = None) -> None:
         """
         Define an event publisher based on a pre-existing list of subscribers
         or an empty list of subscribers.

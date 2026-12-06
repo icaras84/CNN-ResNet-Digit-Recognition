@@ -47,6 +47,10 @@ def test_modules() -> None:
 
 
 def main() -> None:
+    """
+    Run this method to validate that all external libraries are installed.
+    :return: None
+    """
     test_modules()
     print(f"{os.path.basename(__file__)}: All tests passed.")
 

@@ -121,6 +121,10 @@ def sample_indices(images: NDArray, labels: NDArray,
 
 
 def main() -> None:
+    """
+    Main function that runs all the pre_processing code.
+    :return: None
+    """
     df = csv_to_df(TRAIN_DATA, True)
     images, labels = extract_images(df)
     im_ten, lab_ten = convert_to_tensors(images, labels)

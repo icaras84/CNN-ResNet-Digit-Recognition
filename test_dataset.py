@@ -39,6 +39,10 @@ def validate_split(data: ds.ImageDataset) -> None:
 
 
 def main() -> None:
+    """
+    This function runs the dataset testing functions.
+    :return: None
+    """
     dataset = ds.ImageDataset(DATA_FILE)
     validate_dataset(dataset)
     validate_split(dataset)

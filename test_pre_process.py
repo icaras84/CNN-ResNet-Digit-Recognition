@@ -58,6 +58,10 @@ def test_sample_indices() -> None:
 
 
 def main() -> None:
+    """
+    Main function that runs all the pre_processing function tests.
+    :return: None
+    """
     test_csv_to_df()
     test_extract_images()
     test_sample_indices()

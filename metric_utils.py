@@ -28,7 +28,9 @@ def to_unfolded(epoch_metric: ml.EpochLogType)\
     return {
         "epoch_num": epoch_metric['epoch_num'],
         "epoch_type": epoch_metric['epoch_type'],
-        "epoch_stats": (stats[0], stats[1], confusion_matrix)
+        "epoch_loss": stats[0],
+        "epoch_accuracy": stats[1],
+        "epoch_confusion_matrix": confusion_matrix
     }
 
 
@@ -78,9 +80,23 @@ class MetricLogger:
         df.to_parquet(path)
 
 
-def main() -> None:
-    pass
+def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
+                         matrix_cols: int = 10) -> pd.DataFrame:
+    """
+    This function reads a parquet file that is in MetricLogger format
+    with flat confusion matrices and make each of them back into matrices
+    of the appropriate dimensions.
+    :param parquet_path: path to parquet file
+    :param matrix_rows: number of rows in the confusion matrix
+    :param matrix_cols: number of columns in the confusion matrix
+    :return: DataFrame containing the metrics and confusion matrices
+    """
+    # read the parquet file
+    df = pd.read_parquet(parquet_path)
 
+    # process each flattened matrix into proper matrices
+    matrix_column = 'epoch_confusion_matrix'
+    matrices = np.vstack(df[matrix_column].to_numpy().astype(np.float64))
+    df[matrix_column] = len(matrices.reshape(-1, matrix_rows, matrix_cols))
 
-if __name__ == '__main__':
-    main()
+    return df

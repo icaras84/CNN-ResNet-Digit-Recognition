@@ -18,6 +18,8 @@ def test_unified_network() -> None:
     a fake model (untrained) with fake specifications.
     :return: None
     """
+    device = torch.device('cpu')
+
     stage_spec: list[unifn.StageSpec] = [
         (unifn.ConvolveNetworkBlock, 5, 1, 28, 2),
         (unifn.ConvolveNetworkBlock, 2, 28, 14, 2),
@@ -25,7 +27,7 @@ def test_unified_network() -> None:
     ]
 
     nn_model = unifn.UnifiedNetwork(stage_spec, 10)
-    nn_model.to(torch.device('cpu'))
+    nn_model.to(device)
     nn_model.eval()
 
     # test how many stages were created
@@ -41,13 +43,22 @@ def test_unified_network() -> None:
     assert actual_block_count == expected_block_count
 
     # this is a white blank image
-    fake_input = torch.randn(1, 1, 28, 28, device=torch.device('cpu'))
+    fake_input = torch.randn(1, 1, 28, 28, device=device)
 
     # test if the output is a 1D row-vector
     assert nn_model(fake_input).numpy().shape == (1, 10)
 
+    # test if the output is a matrix of 20x10 since this
+    # represents processing multiple images
+    fake_input2 = torch.randn(20, 1, 28, 28, device=device)
+    assert nn_model(fake_input2).numpy().shape == (20, 10)
+
 
 def main() -> None:
+    """
+    Main function that runs code to test the UnifiedNetwork class.
+    :return: None
+    """
     test_unified_network()
     print(f"{os.path.basename(__file__)}: All tests passed.")
 
