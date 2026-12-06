@@ -119,7 +119,7 @@ class ConfusionMatrix:
 class EpochLoop:
     """
     This class establishes and controls all the variables needed
-    to train and evaluate a model along with logging.
+    to train and evaluate a model along with logging and saving.
     """
     def __init__(self, model: UnifiedNetwork,
                  train_loader: DataLoader,
@@ -128,8 +128,9 @@ class EpochLoop:
                  criterion: nn.Module,
                  num_classes: int,
                  device: str = 'cpu',
-                 logger: Optional[EventPublisher[EpochLogType]] = None)\
-            -> None:
+                 logger: Optional[EventPublisher[EpochLogType]] = None,
+                 saver: Optional[EventPublisher[tuple[int, UnifiedNetwork]]]
+                 = None) -> None:
 
         # define all the model stuff needed for epoch
         self._model: UnifiedNetwork = model
@@ -141,6 +142,9 @@ class EpochLoop:
 
         # out-source logging of loss, accuracy, and the confusion matrix
         self._logger: Optional[EventPublisher[EpochLogType]] = logger
+        # out-source model saving
+        self._saver: Optional[EventPublisher[tuple[int, UnifiedNetwork]]]\
+            = saver
         # variable for confusion matrix construction
         self._num_classes: int = num_classes
 
@@ -245,10 +249,14 @@ class EpochLoop:
                 epoch_type = 'eval'
                 epoch_stats = self.run_eval()
 
+            actual_epoch = (epoch // 2) + 1
             if self._logger:
-                self._logger.publish({"epoch_num": (epoch // 2) + 1,
+                self._logger.publish({"epoch_num": actual_epoch,
                                       "epoch_type": epoch_type,
                                       "epoch_stats": epoch_stats})
+
+            if self._saver and (not epoch % 2):
+                self._saver.publish((actual_epoch, self._model))
 
 
 def create_criterion_data(crit_name: str, crit: nn.Module) \
