@@ -7,7 +7,7 @@ that utilizes blocks and stages to process images.
 """
 
 
-from typing import Type
+from typing import Type, OrderedDict, Any
 
 import torch
 import torch.nn as nn
@@ -112,6 +112,14 @@ class ResidualNetworkBlock(NetworkBlock):
 
 # Block Type, number of blocks, in channels, out channels, post-block stride
 StageSpec = tuple[Type[NetworkBlock], int, int, int, int]
+BLOCK_LUT: dict[str, type[NetworkBlock]] = {
+    "Residual": ResidualNetworkBlock,
+    "Convolve": ConvolveNetworkBlock,
+}
+BLOCK_REV_LUT: dict[type[NetworkBlock], str] = {
+    ResidualNetworkBlock: "Residual",
+    ConvolveNetworkBlock: "Convolve"
+}
 
 
 class UnifiedNetwork(nn.Module):
@@ -124,6 +132,8 @@ class UnifiedNetwork(nn.Module):
                  num_classes: int) -> None:
         super().__init__()
 
+        self._stage_configs: list[StageSpec] = stage_configs
+        self._num_classes: int = num_classes
         self._stages: nn.Sequential = nn.Sequential()
 
         for i, (factory, num_blocks, in_ch, out_ch, stride) in \
@@ -151,3 +161,49 @@ class UnifiedNetwork(nn.Module):
         :return: output tensor
         """
         return self._post_processing(self._stages(x))
+
+    def get_stage_configs(self):
+        """
+        Gets the stage configurations for this network.
+        :return: stage configs
+        """
+        return self._stage_configs
+
+    def get_num_classes(self) -> int:
+        """
+        Gets the number of classes for this network.
+        :return: number of classes
+        """
+        return self._num_classes
+
+    def create_model_dict(self) -> dict:
+        """
+        Creates a custom dictionary containing information about
+        this model to reconstruct this network later.
+        :return: custom dictionary
+        """
+        stages = []
+
+        for factory, num_blocks, in_ch, out_ch, stride in \
+                self._stage_configs:
+            stages.append(
+                (BLOCK_REV_LUT[factory], num_blocks, in_ch, out_ch, stride)
+            )
+
+        return {
+            'stages_configs': stages,
+            'model_class_count': self._num_classes,
+            'state_dict': self.state_dict(),
+        }
+
+
+def create_model_from_dict(model_dict: dict) -> UnifiedNetwork:
+    """
+    From a model dictionary creates a UnifiedNetwork object.
+    :param model_dict: dictionary containing information about the model
+    :return: UnifiedNetwork object
+    """
+    stage_list = model_dict['stages_configs']
+    num_classes = model_dict['model_class_count']
+    model = UnifiedNetwork(stage_list, num_classes)
+    return model.load_state_dict(model_dict['state_dict'])

@@ -16,7 +16,7 @@ from torch import Tensor
 from torch.utils.data import DataLoader
 
 from event_publisher import EventPublisher
-from unified_network import UnifiedNetwork
+from unified_network import UnifiedNetwork, BLOCK_REV_LUT
 
 # custom type for readability
 RunDevice = torch.device
@@ -249,3 +249,47 @@ class EpochLoop:
                 self._logger.publish({"epoch_num": (epoch // 2) + 1,
                                       "epoch_type": epoch_type,
                                       "epoch_stats": epoch_stats})
+
+
+def create_criterion_data(crit_name: str, crit: nn.Module) \
+        -> dict:
+    """
+    From a criterion name and a criterion module, make a dictionary
+    that contains the criterion name (used to identify the criterion),
+    and the criterion state dict.
+    :param crit_name: parsable name given to the criterion
+    :param crit: criterion module itself
+    :return:
+    """
+    return {
+        'criterion_name': crit_name,
+        'criterion_state_dict': crit.state_dict()
+    }
+
+
+def create_checkpoint_dict(model: UnifiedNetwork,
+                      optimizer: torch.optim.Optimizer,
+                      criterion_data: dict, metadata: dict) -> dict:
+    """
+    From a model, optimizer, and criterion data dictionary
+    (plus other metadata), make a dictionary containing data
+    about each module that is save-able with PyTorch
+    :param model: UnifiedNetwork model
+    :param optimizer: Optimizer
+    :param criterion_data: criterion data dictionary
+    :param metadata: additional data in dictionary form
+    :return:
+    """
+    model_dict = model.create_model_dict()
+
+    optimizer_dict = {
+        'optimizer_name': optimizer.__class__.__name__,
+        'optimizer_state_dict': optimizer.state_dict()
+    }
+
+    return {
+        "model_data": model_dict,
+        "optimizer_data": optimizer_dict,
+        "criterion_data": criterion_data,
+        "metadata": metadata
+    }
