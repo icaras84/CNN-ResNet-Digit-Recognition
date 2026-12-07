@@ -28,6 +28,7 @@ EpochLogType = TypedDict('EpochLogType', {
     "epoch_type": str,
     "epoch_stats": StatType
 })
+SchedulerType = torch.optim.lr_scheduler.LRScheduler
 
 
 class ConfusionMatrix:
@@ -128,6 +129,7 @@ class EpochLoop:
                  criterion: nn.Module,
                  num_classes: int,
                  device: str = 'cpu',
+                 scheduler: Optional[SchedulerType] = None,
                  logger: Optional[EventPublisher[EpochLogType]] = None,
                  saver: Optional[EventPublisher[tuple[int, UnifiedNetwork]]]
                  = None) -> None:
@@ -139,6 +141,7 @@ class EpochLoop:
         self._optimizer: OptimizerType = optimizer
         self._criterion: nn.Module = criterion
         self._device = torch.device(device)
+        self._scheduler: Optional[SchedulerType] = scheduler
 
         # out-source logging of loss, accuracy, and the confusion matrix
         self._logger: Optional[EventPublisher[EpochLogType]] = logger
@@ -186,6 +189,9 @@ class EpochLoop:
 
             # accumulates how many images data loader goes through
             total += imgs.size(0)
+
+        if self._scheduler:
+            self._scheduler.step()
 
         # return statistics of this epoch
         return (running_loss / total,
@@ -286,7 +292,8 @@ def create_checkpoint_dict(model: UnifiedNetwork,
     :param optimizer: Optimizer
     :param criterion_data: criterion data dictionary
     :param metadata: additional data in dictionary form
-    :return:
+    :return: dictionary containing state data for the model, optimizer,
+    criterion and metadata
     """
     model_dict = model.create_model_dict()
 
