@@ -26,7 +26,8 @@ import unified_network as unif
 # 1. Enforce deterministic CUDA behavior before initializing tensors
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 DATA_FILE = "./data/csv/train.csv"
-MODELS_DIR = "./data/models/resnet_unified_network"
+MODEL_TYPE = "resnet_unified_network"
+MODELS_DIR = "./data/models/" + MODEL_TYPE
 METRICS_FILE = MODELS_DIR + "/metrics.parquet"
 
 
@@ -146,7 +147,7 @@ def model_loop() -> None:
     log_event_publisher = ep.EventPublisher()
 
     save_subscriber = Saver(optimizer, criterion, "CrossEntropyLoss",
-                            scheduler, "resnet_unified_network")
+                            scheduler, MODEL_TYPE)
     save_event_publisher.subscribe(save_subscriber.save_checkpoint)
 
     log_subscriber = mu.MetricLogger()
