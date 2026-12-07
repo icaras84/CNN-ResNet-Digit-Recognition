@@ -65,7 +65,7 @@ class Saver:
             os.makedirs(self._file_path)
 
     def save_checkpoint(self, event: tuple[int, unif.UnifiedNetwork])\
-        -> None:
+            -> None:
         """
         Create and save a checkpoint for the current epoch.
         :param event: epoch and model tuple

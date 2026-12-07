@@ -322,5 +322,11 @@ def create_checkpoint_dict(model: UnifiedNetwork,
 
 
 def load_checkpoint_data(filepath: str) -> dict:
+    """
+    From a checkpoint file, load it as a state dict to be
+    loaded to associated parameters.
+    :param filepath: filepath of the model weight file
+    :return: state dict of parameters
+    """
     # device is CPU because device-agnostic nature
     return torch.load(filepath, map_location=torch.device('cpu'))
