@@ -87,7 +87,7 @@ def display_images(images: NDArray, labels: NDArray,
                    indices: list[int]) -> None:
     """
     Given numpy arrays of image data and corresponding labels, displays the
-    labelled images for the given list of indices side-by-side in a grid.
+    labeled images for the given list of indices side-by-side in a grid.
     """
     count = len(indices)
     cols = int(np.ceil(np.sqrt(count)))
@@ -121,6 +121,10 @@ def sample_indices(images: NDArray, labels: NDArray,
 
 
 def main() -> None:
+    """
+    Main function that runs all the pre_processing code.
+    :return: None
+    """
     df = csv_to_df(TRAIN_DATA, True)
     images, labels = extract_images(df)
     im_ten, lab_ten = convert_to_tensors(images, labels)

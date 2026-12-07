@@ -7,6 +7,7 @@ pip commands in the README.md file. This is important to verify that
 all external libraries are installed.
 """
 
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -46,7 +47,12 @@ def test_modules() -> None:
 
 
 def main() -> None:
+    """
+    Run this method to validate that all external libraries are installed.
+    :return: None
+    """
     test_modules()
+    print(f"{os.path.basename(__file__)}: All tests passed.")
 
 
 if __name__ == "__main__":

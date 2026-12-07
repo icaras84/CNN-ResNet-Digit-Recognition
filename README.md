@@ -5,6 +5,7 @@ To run this project locally, the following dependencies must be installed:
 - `seaborn`
 - `pandas`
 - `pytorch`
+- `pyarrow`
 
 
 The following installs these libraries locally:
@@ -12,6 +13,7 @@ The following installs these libraries locally:
 pip install matplot 
 pip install seaborn
 pip install pandas
+pip install pyarrow
 ```
 
 For PyTorch, visit their [official website](https://pytorch.org/get-started/locally/)
