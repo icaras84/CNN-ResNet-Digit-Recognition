@@ -1,0 +1,51 @@
+"""
+[Insert Name Here]
+CSE 163
+
+This file contains methods to analyze metrics of both a
+CNN and a ResNet model.
+"""
+
+
+import pandas as pd
+import numpy as np
+
+
+def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
+                         matrix_cols: int = 10) -> pd.DataFrame:
+    """
+    This function reads a parquet file that is in MetricLogger format
+    with flat confusion matrices and make each of them back into matrices
+    of the appropriate dimensions.
+    :param parquet_path: path to parquet file
+    :param matrix_rows: number of rows in the confusion matrix
+    :param matrix_cols: number of columns in the confusion matrix
+    :return: DataFrame containing the metrics and confusion matrices
+    """
+    # read the parquet file
+    df = pd.read_parquet(parquet_path)
+
+    # process each flattened matrix into proper matrices
+    matrix_column = 'epoch_confusion_matrix'
+    matrices = np.vstack(df[matrix_column].to_numpy())
+    df[matrix_column] = list(matrices.reshape(-1, matrix_rows, matrix_cols))
+
+    return df
+
+
+"""
+Insert other function code here...
+"""
+
+
+def main() -> None:
+    """
+    Main function that runs all report_code functions.
+    :return: None
+    """
+    df_cnn = parquet_to_dataframe(parquet_path='cnn_metrics.parquet')
+    df_resnet = parquet_to_dataframe(parquet_path='resnet_metrics.parquet')
+
+
+if __name__ == "__main__":
+    main()
