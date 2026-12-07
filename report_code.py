@@ -11,6 +11,9 @@ import pandas as pd
 import numpy as np
 
 
+PARQUET_ROOT = "./data/parquet/"
+
+
 def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
                          matrix_cols: int = 10) -> pd.DataFrame:
     """
@@ -43,8 +46,13 @@ def main() -> None:
     Main function that runs all report_code functions.
     :return: None
     """
-    df_cnn = parquet_to_dataframe(parquet_path='cnn_metrics.parquet')
-    df_resnet = parquet_to_dataframe(parquet_path='resnet_metrics.parquet')
+    # parquet files are stored in the '/data/parquet/' folder
+    cnn_path = PARQUET_ROOT + 'cnn_metrics.parquet'
+    resnet_path = PARQUET_ROOT + 'resnet_metrics.parquet'
+
+    # have pandas read the parquet files as dataframes
+    df_cnn = parquet_to_dataframe(parquet_path=cnn_path)
+    df_resnet = parquet_to_dataframe(parquet_path=resnet_path)
 
 
 if __name__ == "__main__":
