@@ -7,7 +7,7 @@ evaluation loop.
 """
 
 
-from typing import TypedDict, Optional
+from typing import TypedDict, Optional, Callable
 
 import torch
 import torch.nn as nn
@@ -196,7 +196,7 @@ class EpochLoop:
         # return statistics of this epoch
         return (running_loss / total,
                 cm.get_accuracy(),
-                cm.get_recall_norm())
+                cm.get_recall_norm().detach().cpu())
 
     @torch.no_grad()
     def run_eval(self) -> StatType:
@@ -234,7 +234,7 @@ class EpochLoop:
         # return statistics of this epoch
         return (running_loss / total,
                 cm.get_accuracy(),
-                cm.get_recall_norm().cpu())
+                cm.get_recall_norm().detach().cpu())
 
     def loop(self, epoch_limit: int) -> None:
         """
@@ -261,6 +261,7 @@ class EpochLoop:
                                       "epoch_type": epoch_type,
                                       "epoch_stats": epoch_stats})
 
+            # trigger every actual epoch step
             if self._saver and (not epoch % 2):
                 self._saver.publish((actual_epoch, self._model))
 
@@ -279,6 +280,16 @@ def create_criterion_data(crit_name: str, crit: nn.Module) \
         'criterion_name': crit_name,
         'criterion_state_dict': crit.state_dict()
     }
+
+
+def to_cpu_state_dict(state_dict: dict) -> dict:
+    """
+    Go over a state dict and make sure it's all CPU tensors for
+    device-agnostic behavior. Intended to be used with the model state_dict
+    :param state_dict: state dict of Tensors
+    :return: state dict in CPU
+    """
+    return {k: v.cpu() for k, v in state_dict.items()}
 
 
 def create_checkpoint_dict(model: UnifiedNetwork,
@@ -308,3 +319,8 @@ def create_checkpoint_dict(model: UnifiedNetwork,
         "criterion_data": criterion_data,
         "metadata": metadata
     }
+
+
+def load_checkpoint_data(filepath: str) -> dict:
+    # device is CPU because device-agnostic nature
+    return torch.load(filepath, map_location=torch.device('cpu'))

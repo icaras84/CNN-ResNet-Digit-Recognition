@@ -12,6 +12,8 @@ from typing import Type
 import torch
 import torch.nn as nn
 
+import model_loop as ml
+
 
 class NetworkBlock(nn.Module):
     """
@@ -193,7 +195,7 @@ class UnifiedNetwork(nn.Module):
         return {
             'stages_configs': stages,
             'model_class_count': self._num_classes,
-            'state_dict': self.state_dict(),
+            'state_dict': ml.to_cpu_state_dict(self.state_dict())
         }
 
 

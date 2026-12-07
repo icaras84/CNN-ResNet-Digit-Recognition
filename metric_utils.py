@@ -23,7 +23,7 @@ def to_unfolded(epoch_metric: ml.EpochLogType)\
     :return: epoch metric dictionary with confusion matrix flattened
     """
     stats = epoch_metric['epoch_stats']
-    confusion_matrix = (stats[2]
+    confusion_matrix = (stats[2].detach().cpu()
                         .numpy().astype(np.float64).flatten())
     return {
         "epoch_num": epoch_metric['epoch_num'],
@@ -49,6 +49,7 @@ class MetricLogger:
         :return:
         """
         self._metrics.append(metric)
+        print("Metric added...")
 
     def __str__(self) -> str:
         """
@@ -96,7 +97,7 @@ def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
 
     # process each flattened matrix into proper matrices
     matrix_column = 'epoch_confusion_matrix'
-    matrices = np.vstack(df[matrix_column].to_numpy().astype(np.float64))
-    df[matrix_column] = len(matrices.reshape(-1, matrix_rows, matrix_cols))
+    matrices = np.vstack(df[matrix_column].to_numpy())
+    df[matrix_column] = list(matrices.reshape(-1, matrix_rows, matrix_cols))
 
     return df
