@@ -97,7 +97,7 @@ class Saver:
 
 def create_model(device: torch.Device) -> unif.UnifiedNetwork:
     """
-    Create a UnifiedNetwork with ResNet blocks.
+    Create a UnifiedNetwork with Convolution blocks.
     :param device: target device
     :return: UnifiedNetwork
     """
@@ -114,7 +114,7 @@ def create_model(device: torch.Device) -> unif.UnifiedNetwork:
 
 def model_loop() -> None:
     """
-    Function to train and evaluate UnifiedNetwork with ResNet blocks.
+    Function to train and evaluate UnifiedNetwork with Convolution blocks.
     Also saves model weights and metrics associated to each epoch.
     :return:
     """
@@ -171,10 +171,10 @@ def display_parquet() -> None:
 
 def main() -> None:
     """
-    Main function to train and evaluate UnifiedNetwork with ResNet blocks
+    Main function to train and evaluate UnifiedNetwork with
+    Convolution blocks.
     :return: None
     """
-
     """
     seed_everything()
     model_loop()  # uncomment to train
