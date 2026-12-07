@@ -7,7 +7,7 @@ evaluation loop.
 """
 
 
-from typing import TypedDict, Optional, Callable
+from typing import TypedDict, Optional
 
 import torch
 import torch.nn as nn

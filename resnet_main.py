@@ -11,7 +11,6 @@ import os
 import random
 
 import numpy as np
-import pandas as pd
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -24,7 +23,6 @@ import metric_utils as mu
 import model_loop as ml
 import unified_network as unif
 
-
 # 1. Enforce deterministic CUDA behavior before initializing tensors
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 DATA_FILE = "./data/csv/train.csv"
@@ -33,6 +31,11 @@ METRICS_FILE = MODELS_DIR + "/metrics.parquet"
 
 
 def seed_everything(seed: int = 42) -> None:
+    """
+    Make everything deterministic.
+    :param seed: seed number
+    :return: None
+    """
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -43,6 +46,9 @@ def seed_everything(seed: int = 42) -> None:
 
 
 class Saver:
+    """
+    A class that saves stuff about the model and what it is trained with.
+    """
     def __init__(self, optimizer: optim.Optimizer, criterion: nn.Module,
                  criterion_name: str, scheduler: sch.LRScheduler,
                  filepath_base: str) -> None:
@@ -60,9 +66,16 @@ class Saver:
 
     def save_checkpoint(self, event: tuple[int, unif.UnifiedNetwork])\
         -> None:
+        """
+        Create and save a checkpoint for the current epoch.
+        :param event: epoch and model tuple
+        :return: None
+        """
         epoch, model = event
-        crit_dict = ml.create_criterion_data(self._criterion_name,
-                                             self._criterion_ref)
+        crit_dict = ml.create_criterion_data(
+            self._criterion_name, self._criterion_ref
+        )
+
         metadata = {
             'has_scheduler': True,
             'scheduler_state_dict': self._scheduler_ref.state_dict()
@@ -74,10 +87,19 @@ class Saver:
         torch.save(checkpoint, f'{self._file_path}/model_{epoch}.pt')
 
     def get_filepath(self) -> str:
+        """
+        Function to return the filepath of the checkpoint folder.
+        :return:
+        """
         return self._file_path
 
 
 def create_model(device: torch.Device) -> unif.UnifiedNetwork:
+    """
+    Create a UnifiedNetwork with ResNet blocks.
+    :param device: target device
+    :return: UnifiedNetwork
+    """
     stage_spec: list[unif.StageSpec] = [
         (unif.ResidualNetworkBlock, 10, 1, 32, 2),
         (unif.ResidualNetworkBlock, 10, 32, 64, 2),
@@ -90,6 +112,11 @@ def create_model(device: torch.Device) -> unif.UnifiedNetwork:
 
 
 def model_loop() -> None:
+    """
+    Function to train and evaluate UnifiedNetwork with ResNet blocks.
+    Also saves model weights and metrics associated to each epoch.
+    :return:
+    """
 
     main_dataset = ds.ImageDataset(DATA_FILE)
     train_subset, eval_subset = ds.split_data(main_dataset,
@@ -133,8 +160,12 @@ def model_loop() -> None:
 
 
 def display_parquet() -> None:
+    """
+    Display a description of the metrics recorded.
+    :return: None
+    """
     df = mu.parquet_to_dataframe(METRICS_FILE)
-    print(df['epoch_confusion_matrix'])
+    print(df.describe())
 
 
 def main() -> None:
@@ -142,7 +173,12 @@ def main() -> None:
     Main function to train and evaluate UnifiedNetwork with ResNet blocks
     :return: None
     """
-    # model_loop()  # uncomment to train
+
+    """
+    seed_everything()
+    model_loop()  # uncomment to train
+    """
+
     display_parquet()
     print("Model training and evaluation finished.")
 
