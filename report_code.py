@@ -59,15 +59,15 @@ def create_visualization(data: pd.DataFrame, model_type: str,
 
     ax1, ax2, ax3 = axes
 
-    sns.barplot(data=train_set, ax=ax1, x=epoch, y=acc, hue=acc)
+    sns.barplot(data=train_set, ax=ax1, x=epoch, y=acc)
     ax1.set(xlabel='Epoch', ylabel='Accuracy')
     ax1.set_title(f'{model_type} Train Accuracy per Epoch')
 
-    sns.barplot(data=eval_set, ax=ax2, x=epoch, y=acc, hue=acc)
+    sns.barplot(data=eval_set, ax=ax2, x=epoch, y=acc)
     ax2.set(xlabel='Epoch', ylabel='Accuracy')
     ax2.set_title(f'{model_type} Eval Accuracy per Epoch')
 
-    sns.barplot(data=diff_set, ax=ax3, x=epoch, y='acc_gap', hue='acc_gap')
+    sns.barplot(data=diff_set, ax=ax3, x=epoch, y='acc_gap')
     ax3.set(xlabel='Epoch', ylabel='Accuracy Gap')
     ax3.set_title(f'{model_type} Accuracy Difference per Epoch')
 
@@ -92,6 +92,14 @@ def accuracy_comparison(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
     fig.savefig(f'{FIGURE_ROOT}accuracy_plots.png')
 
 
+def get_peak_accuracy(data: pd.DataFrame, epoch_type: str) -> tuple:
+    mask = data['epoch_type'] == epoch_type
+    masked = data[mask]
+    idx_max = masked['epoch_accuracy'].idxmax()
+    return (masked.loc[idx_max]['epoch_num'],
+            masked.loc[idx_max]['epoch_accuracy'])
+
+
 def main() -> None:
     """
     Main function that runs all report_code functions.
@@ -110,6 +118,19 @@ def main() -> None:
 
     # generate and save an accuracy comparison plot
     accuracy_comparison(df_cnn, df_resnet, df_compact)
+
+    cnn_peak_acc = get_peak_accuracy(df_cnn, 'eval')
+    print(f'CNN: {cnn_peak_acc[1]} at epoch {cnn_peak_acc[0]}')
+
+    print()
+
+    resnet_peak_acc = get_peak_accuracy(df_resnet, 'eval')
+    print(f'ResNet: {resnet_peak_acc[1]} at epoch {resnet_peak_acc[0]}')
+
+    print()
+    compact_peak_acc = get_peak_accuracy(df_compact, 'eval')
+    print(f'Compact ResNet: {compact_peak_acc[1]} at'
+          f' epoch {compact_peak_acc[0]}')
 
 
 if __name__ == "__main__":
