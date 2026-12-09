@@ -6,6 +6,7 @@ This file contains code for an event-based pattern, the publisher
 subscriber model.
 """
 
+
 from collections.abc import Callable
 
 

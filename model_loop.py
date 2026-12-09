@@ -17,17 +17,25 @@ from torch.utils.data import DataLoader
 
 from event_publisher import EventPublisher
 from unified_network import UnifiedNetwork
+import unified_network as unif
 
 # custom type for readability
 RunDevice = torch.device
+
 BatchType = tuple[Tensor, Tensor]
+
 OptimizerType = optim.Optimizer
+
 StatType = tuple[float, float, Tensor]
+
 EpochLogType = TypedDict('EpochLogType', {
     "epoch_num": int,
     "epoch_type": str,
     "epoch_stats": StatType
 })
+
+SaveEvent = tuple[int, unif.UnifiedNetwork]
+
 SchedulerType = torch.optim.lr_scheduler.LRScheduler
 
 

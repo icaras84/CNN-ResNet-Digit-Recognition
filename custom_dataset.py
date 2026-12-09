@@ -6,15 +6,18 @@ This file contains a Dataset class that provides Pytorch Dataset interface
 for the UnifiedNetwork to work with and a method to split the dataset.
 """
 
+
 from typing import Callable, Optional
 
 import numpy as np
 import torch as pyt
+import torch
 from torch import Tensor
-from torch.utils.data import Dataset, random_split, Subset
+from torch.utils.data import Dataset, random_split, Subset, DataLoader
 
 # declare type for a PyTorch transform
 Transform = Optional[Callable[[Tensor], Tensor]]
+DataLoaderType = DataLoader[tuple[torch.Tensor, torch.Tensor]]
 
 
 class ImageDataset(Dataset):
