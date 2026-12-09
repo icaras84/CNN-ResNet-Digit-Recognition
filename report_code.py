@@ -1,17 +1,20 @@
 """
-[Insert Name Here]
+William Phomphakdee
 CSE 163
 
 This file contains methods to analyze metrics of both a
-CNN and a ResNet model.
+CNN and a ResNet model, plus an extra compact model.
 """
 
 
 import pandas as pd
 import numpy as np
+from matplotlib import pyplot as plt
+import seaborn as sns
 
 
-PARQUET_ROOT = "./data/parquet/"
+PARQUET_ROOT = "./data/models/"
+FIGURE_ROOT = "./data/figures/"
 
 
 def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
@@ -36,9 +39,57 @@ def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
     return df
 
 
-"""
-Insert other function code here...
-"""
+def create_visualization(data: pd.DataFrame, model_type: str,
+                         axes: list[plt.Axes]) -> None:
+    """
+    This function creates a visualization of the model metrics DataFrame
+    :param data: model metrics DataFrame
+    :param model_type: model name
+    :param axes: list of axes objects
+    :return: None
+    """
+    epoch = 'epoch_num'
+    acc = 'epoch_accuracy'
+
+    eval_set = data[data['epoch_type'] == 'eval'][[epoch, acc]]
+    train_set = data[data['epoch_type'] == 'train'][[epoch, acc]]
+    diff_set = train_set.copy()
+    diff_set['acc_gap'] = train_set[acc].to_numpy() -\
+                          eval_set[acc].to_numpy()
+
+    ax1, ax2, ax3 = axes
+
+    sns.barplot(data=train_set, ax=ax1, x=epoch, y=acc, hue=acc)
+    ax1.set(xlabel='Epoch', ylabel='Accuracy')
+    ax1.set_title(f'{model_type} Train Accuracy per Epoch')
+
+    sns.barplot(data=eval_set, ax=ax2, x=epoch, y=acc, hue=acc)
+    ax2.set(xlabel='Epoch', ylabel='Accuracy')
+    ax2.set_title(f'{model_type} Eval Accuracy per Epoch')
+
+    sns.barplot(data=diff_set, ax=ax3, x=epoch, y='acc_gap', hue='acc_gap')
+    ax3.set(xlabel='Epoch', ylabel='Accuracy Gap')
+    ax3.set_title(f'{model_type} Accuracy Difference per Epoch')
+
+
+def accuracy_comparison(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
+                        df_compact: pd.DataFrame) -> None:
+    """
+    Create an accuracy comparison plot.
+    :param df_cnn: CNN DataFrame
+    :param df_resnet: ResNet DataFrame
+    :param df_compact: Compact ResNet DataFrame
+    :return: None
+    """
+    fig, axes = plt.subplots(nrows=3, ncols=3, figsize=(15, 15),
+                             layout='constrained')
+
+    create_visualization(df_cnn, 'CNN', axes=axes[0])
+    create_visualization(df_resnet, 'ResNet', axes=axes[1])
+    create_visualization(df_compact, 'Compact', axes=axes[2])
+
+    fig.set_size_inches(10, 10)
+    fig.savefig(f'{FIGURE_ROOT}accuracy_plots.png')
 
 
 def main() -> None:
@@ -46,13 +97,19 @@ def main() -> None:
     Main function that runs all report_code functions.
     :return: None
     """
-    # parquet files are stored in the '/data/parquet/' folder
-    cnn_path = PARQUET_ROOT + 'cnn_metrics.parquet'
-    resnet_path = PARQUET_ROOT + 'resnet_metrics.parquet'
+    # paths to the parquet files
+    cnn_path = PARQUET_ROOT + 'cnn/metrics/cnn_metrics.parquet'
+    resnet_path = PARQUET_ROOT + 'resnet/metrics/resnet_metrics.parquet'
+    compact_path = PARQUET_ROOT + ('compact_res/metrics/'
+                                   'compact_res_metrics.parquet')
 
     # have pandas read the parquet files as dataframes
     df_cnn = parquet_to_dataframe(parquet_path=cnn_path)
     df_resnet = parquet_to_dataframe(parquet_path=resnet_path)
+    df_compact = parquet_to_dataframe(parquet_path=compact_path)
+
+    # generate and save an accuracy comparison plot
+    accuracy_comparison(df_cnn, df_resnet, df_compact)
 
 
 if __name__ == "__main__":
