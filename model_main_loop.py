@@ -97,7 +97,8 @@ class ModelMainLoop:
         self._criterion_name = "CrossEntropyLoss"
         self._optimizer = optim.SGD(self._model.parameters(), lr=0.05,
                                     momentum=0.9, weight_decay=1e-4)
-        self._scheduler = sch.CosineAnnealingLR(self._optimizer, T_max=self._epochs,
+        self._scheduler = sch.CosineAnnealingLR(self._optimizer,
+                                                T_max=self._epochs,
                                                 eta_min=1e-6)
 
         self._metrics_manager = mu.MetricLogger()

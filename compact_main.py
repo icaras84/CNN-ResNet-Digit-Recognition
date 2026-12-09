@@ -49,6 +49,7 @@ def model_loop() -> None:
     main_loop.initialize()
     main_loop.run()
 
+
 def display_parquet() -> None:
     """
     Display a description of the metrics recorded.
