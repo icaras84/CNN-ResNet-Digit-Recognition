@@ -93,6 +93,12 @@ def accuracy_comparison(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
 
 
 def get_peak_accuracy(data: pd.DataFrame, epoch_type: str) -> tuple:
+    """
+    Get the peak accuracy of the model metrics DataFrame and at what epoch.
+    :param data: model metrics DataFrame
+    :param epoch_type: "eval" or "train
+    :return: epoch, peak accuracy
+    """
     mask = data['epoch_type'] == epoch_type
     masked = data[mask]
     idx_max = masked['epoch_accuracy'].idxmax()
