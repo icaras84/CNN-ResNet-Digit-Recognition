@@ -54,8 +54,8 @@ def create_visualization(data: pd.DataFrame, model_type: str,
     eval_set = data[data['epoch_type'] == 'eval'][[epoch, acc]]
     train_set = data[data['epoch_type'] == 'train'][[epoch, acc]]
     diff_set = train_set.copy()
-    diff_set['acc_gap'] = train_set[acc].to_numpy() -\
-                          eval_set[acc].to_numpy()
+    diff_set['acc_gap'] = (train_set[acc].to_numpy() -
+                           eval_set[acc].to_numpy())
 
     ax1, ax2, ax3 = axes
 
