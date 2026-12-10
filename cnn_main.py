@@ -64,7 +64,7 @@ def display_parquet() -> None:
 
 def main() -> None:
     """
-    Main function for resnet model training.
+    Main function for CNN model training.
     :return: None
     """
 
