@@ -49,7 +49,6 @@ class MetricLogger:
         :return:
         """
         self._metrics.append(metric)
-        print("Metric added...")
 
     def __str__(self) -> str:
         """

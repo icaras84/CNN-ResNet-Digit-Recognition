@@ -1,0 +1,1 @@
+When running `report_code.py`, the matplotlib figures will appear here.

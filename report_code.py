@@ -1,0 +1,143 @@
+"""
+William Phomphakdee
+CSE 163
+
+This file contains methods to analyze metrics of both a
+CNN and a ResNet model, plus an extra compact model.
+"""
+
+
+import pandas as pd
+import numpy as np
+from matplotlib import pyplot as plt
+import seaborn as sns
+
+
+PARQUET_ROOT = "./data/models/"
+FIGURE_ROOT = "./data/figures/"
+
+
+def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
+                         matrix_cols: int = 10) -> pd.DataFrame:
+    """
+    This function reads a parquet file that is in MetricLogger format
+    with flat confusion matrices and make each of them back into matrices
+    of the appropriate dimensions.
+    :param parquet_path: path to parquet file
+    :param matrix_rows: number of rows in the confusion matrix
+    :param matrix_cols: number of columns in the confusion matrix
+    :return: DataFrame containing the metrics and confusion matrices
+    """
+    # read the parquet file
+    df = pd.read_parquet(parquet_path)
+
+    # process each flattened matrix into proper matrices
+    matrix_column = 'epoch_confusion_matrix'
+    matrices = np.vstack(df[matrix_column].to_numpy())
+    df[matrix_column] = list(matrices.reshape(-1, matrix_rows, matrix_cols))
+
+    return df
+
+
+def create_visualization(data: pd.DataFrame, model_type: str,
+                         axes: list[plt.Axes]) -> None:
+    """
+    This function creates a visualization of the model metrics DataFrame
+    :param data: model metrics DataFrame
+    :param model_type: model name
+    :param axes: list of axes objects
+    :return: None
+    """
+    epoch = 'epoch_num'
+    acc = 'epoch_accuracy'
+
+    eval_set = data[data['epoch_type'] == 'eval'][[epoch, acc]]
+    train_set = data[data['epoch_type'] == 'train'][[epoch, acc]]
+    diff_set = train_set.copy()
+    diff_set['acc_gap'] = (train_set[acc].to_numpy() -
+                           eval_set[acc].to_numpy())
+
+    ax1, ax2, ax3 = axes
+
+    sns.barplot(data=train_set, ax=ax1, x=epoch, y=acc)
+    ax1.set(xlabel='Epoch', ylabel='Accuracy')
+    ax1.set_title(f'{model_type} Train Accuracy per Epoch')
+
+    sns.barplot(data=eval_set, ax=ax2, x=epoch, y=acc)
+    ax2.set(xlabel='Epoch', ylabel='Accuracy')
+    ax2.set_title(f'{model_type} Eval Accuracy per Epoch')
+
+    sns.barplot(data=diff_set, ax=ax3, x=epoch, y='acc_gap')
+    ax3.set(xlabel='Epoch', ylabel='Accuracy Gap')
+    ax3.set_title(f'{model_type} Accuracy Difference per Epoch')
+
+
+def accuracy_comparison(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
+                        df_compact: pd.DataFrame) -> None:
+    """
+    Create an accuracy comparison plot.
+    :param df_cnn: CNN DataFrame
+    :param df_resnet: ResNet DataFrame
+    :param df_compact: Compact ResNet DataFrame
+    :return: None
+    """
+    fig, axes = plt.subplots(nrows=3, ncols=3, figsize=(15, 15),
+                             layout='constrained')
+
+    create_visualization(df_cnn, 'CNN', axes=axes[0])
+    create_visualization(df_resnet, 'ResNet', axes=axes[1])
+    create_visualization(df_compact, 'Compact', axes=axes[2])
+
+    fig.set_size_inches(10, 10)
+    fig.savefig(f'{FIGURE_ROOT}accuracy_plots.png')
+
+
+def get_peak_accuracy(data: pd.DataFrame, epoch_type: str) -> tuple:
+    """
+    Get the peak accuracy of the model metrics DataFrame and at what epoch.
+    :param data: model metrics DataFrame
+    :param epoch_type: "eval" or "train
+    :return: epoch, peak accuracy
+    """
+    mask = data['epoch_type'] == epoch_type
+    masked = data[mask]
+    idx_max = masked['epoch_accuracy'].idxmax()
+    return (masked.loc[idx_max]['epoch_num'],
+            masked.loc[idx_max]['epoch_accuracy'])
+
+
+def main() -> None:
+    """
+    Main function that runs all report_code functions.
+    :return: None
+    """
+    # paths to the parquet files
+    cnn_path = PARQUET_ROOT + 'cnn/metrics/cnn_metrics.parquet'
+    resnet_path = PARQUET_ROOT + 'resnet/metrics/resnet_metrics.parquet'
+    compact_path = PARQUET_ROOT + ('compact_res/metrics/'
+                                   'compact_res_metrics.parquet')
+
+    # have pandas read the parquet files as dataframes
+    df_cnn = parquet_to_dataframe(parquet_path=cnn_path)
+    df_resnet = parquet_to_dataframe(parquet_path=resnet_path)
+    df_compact = parquet_to_dataframe(parquet_path=compact_path)
+
+    # generate and save an accuracy comparison plot
+    accuracy_comparison(df_cnn, df_resnet, df_compact)
+
+    cnn_peak_acc = get_peak_accuracy(df_cnn, 'eval')
+    print(f'CNN: {cnn_peak_acc[1]} at epoch {cnn_peak_acc[0]}')
+
+    print()
+
+    resnet_peak_acc = get_peak_accuracy(df_resnet, 'eval')
+    print(f'ResNet: {resnet_peak_acc[1]} at epoch {resnet_peak_acc[0]}')
+
+    print()
+    compact_peak_acc = get_peak_accuracy(df_compact, 'eval')
+    print(f'Compact ResNet: {compact_peak_acc[1]} at'
+          f' epoch {compact_peak_acc[0]}')
+
+
+if __name__ == "__main__":
+    main()
