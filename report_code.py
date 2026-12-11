@@ -5,14 +5,12 @@ CSE 163
 This file contains methods to analyze metrics of both a
 CNN and a ResNet model, plus an extra compact model.
 """
-import os.path
 from pathlib import Path
 
-import pandas as pd
 import numpy as np
-from matplotlib import pyplot as plt
+import pandas as pd
 import seaborn as sns
-
+from matplotlib import pyplot as plt
 
 PARQUET_ROOT = "./data/models/"
 FIGURE_ROOT = "./data/figures/"
@@ -126,7 +124,7 @@ def get_peak_accuracy(data: pd.DataFrame) -> tuple:
 
 
 def get_recall_matrix(data: pd.DataFrame, epoch_type: str, epoch_num: int)\
-    -> np.ndarray:
+        -> np.ndarray:
     """
     Return the recall confusion matrix of a specified epoch.
     :param data: metrics data
@@ -140,6 +138,13 @@ def get_recall_matrix(data: pd.DataFrame, epoch_type: str, epoch_num: int)\
 
 
 def recall_off_sig(matrix: np.ndarray) -> list[tuple[int, float]]:
+    """
+    This function gets the most significant value per row (that is not the
+    diagonal), and returns a list of tuples indicating which column and what
+    the number is per row.
+    :param matrix: Recall matrix
+    :return: list of tuples (column number, the element)
+    """
     off_diag = matrix.copy()
     output = []
 
@@ -170,7 +175,7 @@ def recall_summary(model_name: str, matrix: np.ndarray) -> str:
     return out
 
 
-def log_recall_results(filepath: str, model_name: str, data:pd.DataFrame)\
+def log_recall_results(filepath: str, model_name: str, data: pd.DataFrame)\
         -> None:
     """
     A function to compile and write a log about the given model's recall
@@ -222,23 +227,43 @@ def recall_logs(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
 
 
 def count_dataset() -> pd.Series[int]:
+    """
+    Count the number of rows in the dataset.
+    :return: the number of rows in the dataset
+    """
     data = pd.read_csv(DATASET)
     return data.groupby('label')['pixel0'].count()
 
 
 def recall_to_count_est(counts: pd.Series, recall: np.ndarray,
-                        split: float) -> np.ndarray:
+                        split: float, num_classes: int = 10) -> np.ndarray:
+    """
+    From a Series of counts and a row-normalized recall confusion matrix,
+    recover the count for each element in the matrix and return it.
+    :param counts: Series of counts of samples per class
+    :param recall: recall confusion matrix
+    :param split: train/eval split
+    :param num_classes: the number of classes that the recall matrix works on
+    :return: an un-normalized recall matrix
+    """
     target_rows = np.round(counts.to_numpy() * split)
 
     recovered = recall.astype(np.float64) * target_rows[:, None]
     rounded = recovered.round()
 
     diffs = target_rows - rounded.sum(axis=1)
-    rounded[np.arange(10), rounded.argmax(axis=1)] += diffs
+    rounded[np.arange(num_classes), rounded.argmax(axis=1)] += diffs
     return rounded
 
 
-def recall_chi_square(counts: np.ndarray) -> tuple:
+def recall_chi_square(counts: np.ndarray, num_classes: int = 10) -> tuple:
+    """
+    Compute the chi-square value for an un-normalized recall matrix plus
+    the Cramer's V value and return those values.
+    :param counts: un-normalized recall matrix
+    :param num_classes: number of classes (for Cramer's V)
+    :return: tuple of Chi-Square value and Cramer's V value
+    """
     total = counts.sum()
     row_totals = counts.sum(axis=1, keepdims=True)
     col_totals = counts.sum(axis=0, keepdims=True)
@@ -246,7 +271,7 @@ def recall_chi_square(counts: np.ndarray) -> tuple:
 
     valid = expected > 0
     chi2 = np.sum(((counts[valid] - expected[valid]) ** 2) / expected[valid])
-    cramers_v = np.sqrt(chi2 / (total * 9))
+    cramers_v = np.sqrt(chi2 / (total * (num_classes - 1)))
     return chi2, cramers_v
 
 
@@ -262,7 +287,6 @@ def main() -> None:
                                        'compact_res_metrics.parquet')
     compact_cnn_path = PARQUET_ROOT + ('compact_cnn/metrics/'
                                        'compact_cnn_metrics.parquet')
-
 
     # have pandas read the parquet files as dataframes
     df_cnn = parquet_to_dataframe(parquet_path=cnn_path)
