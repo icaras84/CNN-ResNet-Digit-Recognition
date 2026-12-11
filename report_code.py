@@ -99,18 +99,33 @@ def accuracy_comparison(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
     ccnn_fig.savefig(f'{FIGURE_ROOT}compact_cnn_accuracy_plots.png')
 
 
-def get_peak_accuracy(data: pd.DataFrame, epoch_type: str) -> tuple:
+def get_peak_accuracy(data: pd.DataFrame) -> tuple:
     """
     Get the peak accuracy of the model metrics DataFrame and at what epoch.
     :param data: model metrics DataFrame
-    :param epoch_type: "eval" or "train
     :return: epoch, peak accuracy
     """
+    mask1 = data['epoch_type'] == 'eval'
+    mask2 = data['epoch_type'] == 'train'
+    masked1 = data[mask1]
+    masked2 = data[mask2]
+    idx_max = masked1['epoch_accuracy'].idxmax()
+
+    # eval accuracy
+    max_acc = masked1.loc[idx_max]['epoch_accuracy']
+    # train accuracy
+    train_acc = masked2.loc[idx_max - 1]['epoch_accuracy']
+
+    return (masked1.loc[idx_max]['epoch_num'],
+            max_acc,
+            train_acc - max_acc)
+
+
+def get_recall_metrix(data: pd.DataFrame, epoch_type: str, epoch_num: int)\
+    -> np.ndarray:
     mask = data['epoch_type'] == epoch_type
-    masked = data[mask]
-    idx_max = masked['epoch_accuracy'].idxmax()
-    return (masked.loc[idx_max]['epoch_num'],
-            masked.loc[idx_max]['epoch_accuracy'])
+    mask &= data['epoch_num'] == epoch_num
+    return data[mask]["epoch_confusion_matrix"].to_numpy()
 
 
 def main() -> None:
@@ -136,18 +151,15 @@ def main() -> None:
     # generate and save an accuracy comparison plot
     accuracy_comparison(df_cnn, df_resnet, df_compact_res, df_compact_cnn)
 
-    cnn_peak_acc = get_peak_accuracy(df_cnn, 'eval')
-    print(f'CNN: {cnn_peak_acc[1]} at epoch {cnn_peak_acc[0]}')
+    cnn_peak = get_peak_accuracy(df_cnn)
+    resnet_peak = get_peak_accuracy(df_resnet)
+    compact_res_peak = get_peak_accuracy(df_compact_res)
+    compact_cnn_peak = get_peak_accuracy(df_compact_cnn)
 
-    print()
-
-    resnet_peak_acc = get_peak_accuracy(df_resnet, 'eval')
-    print(f'ResNet: {resnet_peak_acc[1]} at epoch {resnet_peak_acc[0]}')
-
-    print()
-    compact_peak_acc = get_peak_accuracy(df_compact_res, 'eval')
-    print(f'Compact ResNet: {compact_peak_acc[1]} at'
-          f' epoch {compact_peak_acc[0]}')
+    print(cnn_peak)
+    print(compact_cnn_peak)
+    print(resnet_peak)
+    print(compact_res_peak)
 
 
 if __name__ == "__main__":
