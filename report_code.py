@@ -17,6 +17,9 @@ import seaborn as sns
 PARQUET_ROOT = "./data/models/"
 FIGURE_ROOT = "./data/figures/"
 REPORT_LOG_ROOT = "./data/report_logs/"
+DATASET = './data/csv/train.csv'
+EPS = 1e-12
+EVAL_SPLIT = 0.2
 
 
 def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
@@ -119,8 +122,7 @@ def get_peak_accuracy(data: pd.DataFrame) -> tuple:
     train_acc = masked2.loc[idx_max - 1]['epoch_accuracy']
 
     return (masked1.loc[idx_max]['epoch_num'],
-            max_acc,
-            train_acc - max_acc)
+            max_acc, train_acc - max_acc)
 
 
 def get_recall_matrix(data: pd.DataFrame, epoch_type: str, epoch_num: int)\
@@ -164,8 +166,12 @@ def log_recall_results(filepath: str, model_name: str, data:pd.DataFrame)\
     """
     peak_epoch = get_peak_accuracy(data)[0]
     recall_cm_eval = get_recall_matrix(data, 'eval', peak_epoch)
-    to_write = recall_summary(model_name, recall_cm_eval)
+    counts = count_dataset()
+    recovered = recall_to_count_est(counts, recall_cm_eval[0], EVAL_SPLIT)
+    chi, cramer = recall_chi_square(recovered)
 
+    to_write = f'Chi-Square: {chi}; Cramer: {cramer}\n'
+    to_write += recall_summary(model_name, recall_cm_eval)
     folders = Path(filepath)
     folders.parent.mkdir(parents=True, exist_ok=True)
     with open(filepath, "w", encoding="utf-8") as f:
@@ -183,14 +189,43 @@ def recall_logs(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
     :param df_compact_cnn: metrics DataFrame
     :return: None
     """
-    log_recall_results(REPORT_LOG_ROOT + 'cnn_recall.txt', 'CNN',
-                       df_cnn)
-    log_recall_results(REPORT_LOG_ROOT + 'resnet_recall.txt', 'ResNet',
-                       df_resnet)
-    log_recall_results(REPORT_LOG_ROOT + 'compact_res_recall.txt', 'Compact ResNet',
-                       df_compact_res)
-    log_recall_results(REPORT_LOG_ROOT + 'compact_cnn_recall.txt', 'Compact CNN',
-                       df_compact_cnn)
+    log_recall_results(REPORT_LOG_ROOT + 'cnn_recall.txt',
+                       'CNN', df_cnn)
+    log_recall_results(REPORT_LOG_ROOT + 'resnet_recall.txt',
+                       'ResNet', df_resnet)
+    log_recall_results(REPORT_LOG_ROOT + 'compact_res_recall.txt',
+                       'Compact ResNet', df_compact_res)
+    log_recall_results(REPORT_LOG_ROOT + 'compact_cnn_recall.txt',
+                       'Compact CNN', df_compact_cnn)
+
+
+def count_dataset() -> pd.Series[int]:
+    data = pd.read_csv(DATASET)
+    return data.groupby('label')['pixel0'].count()
+
+
+def recall_to_count_est(counts: pd.Series, recall: np.ndarray,
+                        split: float) -> np.ndarray:
+    target_rows = np.round(counts.to_numpy() * split)
+
+    recovered = recall.astype(np.float64) * target_rows[:, None]
+    rounded = recovered.round()
+
+    diffs = target_rows - rounded.sum(axis=1)
+    rounded[np.arange(10), rounded.argmax(axis=1)] += diffs
+    return rounded
+
+
+def recall_chi_square(counts: np.ndarray) -> tuple:
+    total = counts.sum()
+    row_totals = counts.sum(axis=1, keepdims=True)
+    col_totals = counts.sum(axis=0, keepdims=True)
+    expected = np.maximum((row_totals * col_totals) / total, EPS)
+
+    valid = expected > 0
+    chi2 = np.sum(((counts[valid] - expected[valid]) ** 2) / expected[valid])
+    cramers_v = np.sqrt(chi2 / (total * 9))
+    return chi2, cramers_v
 
 
 def main() -> None:
@@ -227,8 +262,6 @@ def main() -> None:
     print(compact_res_peak)
 
     recall_logs(df_cnn, df_resnet, df_compact_res, df_compact_cnn)
-
-
 
 
 if __name__ == "__main__":
