@@ -139,6 +139,22 @@ def get_recall_matrix(data: pd.DataFrame, epoch_type: str, epoch_num: int)\
     return data[mask]["epoch_confusion_matrix"].to_numpy()
 
 
+def recall_off_sig(matrix: np.ndarray) -> list[tuple[int, float]]:
+    off_diag = matrix.copy()
+    output = []
+
+    # make sure all the diagonals are the smallest non-positive
+    for i in range(10):
+        off_diag[i][i] = 0
+
+    row_max = off_diag.argmax(axis=1)
+
+    for idx, ele in enumerate(row_max):
+        output.append((ele, off_diag[idx][ele]))
+
+    return output
+
+
 def recall_summary(model_name: str, matrix: np.ndarray) -> str:
     """
     Create a summary of the recall matrix and return a string version.
@@ -147,7 +163,7 @@ def recall_summary(model_name: str, matrix: np.ndarray) -> str:
     :return: log string
     """
     out = ''
-    for actual_digit, row in enumerate(matrix[0]):
+    for actual_digit, row in enumerate(matrix):
         out += f'{model_name} misclassification of {actual_digit}:\n'
         for predicted, col in enumerate(row):
             out += f'\t{predicted}: {col * 100}%\n'
@@ -165,12 +181,18 @@ def log_recall_results(filepath: str, model_name: str, data:pd.DataFrame)\
     :return: None
     """
     peak_epoch = get_peak_accuracy(data)[0]
-    recall_cm_eval = get_recall_matrix(data, 'eval', peak_epoch)
+    recall_cm_eval = get_recall_matrix(data, 'eval', peak_epoch)[0]
     counts = count_dataset()
-    recovered = recall_to_count_est(counts, recall_cm_eval[0], EVAL_SPLIT)
+    recovered = recall_to_count_est(counts, recall_cm_eval, EVAL_SPLIT)
     chi, cramer = recall_chi_square(recovered)
+    off_diag_sig = recall_off_sig(recall_cm_eval)
 
     to_write = f'Chi-Square: {chi}; Cramer: {cramer}\n'
+
+    for idx, ele in enumerate(off_diag_sig):
+        to_write += f'Digit {idx} misclassifies to {ele[0]}'
+        to_write += f': {ele[1] * 100}%\n'
+
     to_write += recall_summary(model_name, recall_cm_eval)
     folders = Path(filepath)
     folders.parent.mkdir(parents=True, exist_ok=True)
