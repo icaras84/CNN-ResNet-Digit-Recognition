@@ -5,7 +5,8 @@ CSE 163
 This file contains methods to analyze metrics of both a
 CNN and a ResNet model, plus an extra compact model.
 """
-
+import os.path
+from pathlib import Path
 
 import pandas as pd
 import numpy as np
@@ -15,6 +16,7 @@ import seaborn as sns
 
 PARQUET_ROOT = "./data/models/"
 FIGURE_ROOT = "./data/figures/"
+REPORT_LOG_ROOT = "./data/report_logs/"
 
 
 def parquet_to_dataframe(parquet_path: str, matrix_rows: int = 10,
@@ -121,11 +123,74 @@ def get_peak_accuracy(data: pd.DataFrame) -> tuple:
             train_acc - max_acc)
 
 
-def get_recall_metrix(data: pd.DataFrame, epoch_type: str, epoch_num: int)\
+def get_recall_matrix(data: pd.DataFrame, epoch_type: str, epoch_num: int)\
     -> np.ndarray:
+    """
+    Return the recall confusion matrix of a specified epoch.
+    :param data: metrics data
+    :param epoch_type: 'train' or 'eval'
+    :param epoch_num: the epoch to query
+    :return: a 1 channel 3D matrix
+    """
     mask = data['epoch_type'] == epoch_type
     mask &= data['epoch_num'] == epoch_num
     return data[mask]["epoch_confusion_matrix"].to_numpy()
+
+
+def recall_summary(model_name: str, matrix: np.ndarray) -> str:
+    """
+    Create a summary of the recall matrix and return a string version.
+    :param model_name: model to attribute the data to
+    :param matrix: confusion matrix (3D, 1 channel)
+    :return: log string
+    """
+    out = ''
+    for actual_digit, row in enumerate(matrix[0]):
+        out += f'{model_name} misclassification of {actual_digit}:\n'
+        for predicted, col in enumerate(row):
+            out += f'\t{predicted}: {col * 100}%\n'
+    return out
+
+
+def log_recall_results(filepath: str, model_name: str, data:pd.DataFrame)\
+        -> None:
+    """
+    A function to compile and write a log about the given model's recall
+    matrix, saving into a file.
+    :param filepath: file to save into (overwrites)
+    :param model_name: model to be attributed to
+    :param data: metric data
+    :return: None
+    """
+    peak_epoch = get_peak_accuracy(data)[0]
+    recall_cm_eval = get_recall_matrix(data, 'eval', peak_epoch)
+    to_write = recall_summary(model_name, recall_cm_eval)
+
+    folders = Path(filepath)
+    folders.parent.mkdir(parents=True, exist_ok=True)
+    with open(filepath, "w", encoding="utf-8") as f:
+        f.write(to_write)
+
+
+def recall_logs(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
+                df_compact_res: pd.DataFrame,
+                df_compact_cnn: pd.DataFrame) -> None:
+    """
+    Make recall logs of every model.
+    :param df_cnn: metrics DataFrame
+    :param df_resnet: metrics DataFrame
+    :param df_compact_res: metrics DataFrame
+    :param df_compact_cnn: metrics DataFrame
+    :return: None
+    """
+    log_recall_results(REPORT_LOG_ROOT + 'cnn_recall.txt', 'CNN',
+                       df_cnn)
+    log_recall_results(REPORT_LOG_ROOT + 'resnet_recall.txt', 'ResNet',
+                       df_resnet)
+    log_recall_results(REPORT_LOG_ROOT + 'compact_res_recall.txt', 'Compact ResNet',
+                       df_compact_res)
+    log_recall_results(REPORT_LOG_ROOT + 'compact_cnn_recall.txt', 'Compact CNN',
+                       df_compact_cnn)
 
 
 def main() -> None:
@@ -160,6 +225,10 @@ def main() -> None:
     print(compact_cnn_peak)
     print(resnet_peak)
     print(compact_res_peak)
+
+    recall_logs(df_cnn, df_resnet, df_compact_res, df_compact_cnn)
+
+
 
 
 if __name__ == "__main__":
