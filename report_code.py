@@ -73,23 +73,30 @@ def create_visualization(data: pd.DataFrame, model_type: str,
 
 
 def accuracy_comparison(df_cnn: pd.DataFrame, df_resnet: pd.DataFrame,
-                        df_compact: pd.DataFrame) -> None:
+                        df_compact_res: pd.DataFrame,
+                        df_compact_cnn: pd.DataFrame) -> None:
     """
     Create an accuracy comparison plot.
     :param df_cnn: CNN DataFrame
     :param df_resnet: ResNet DataFrame
-    :param df_compact: Compact ResNet DataFrame
+    :param df_compact_res: Compact ResNet DataFrame
+    :param df_compact_cnn: Compact CNN DataFrame
     :return: None
     """
-    fig, axes = plt.subplots(nrows=3, ncols=3, figsize=(15, 15),
-                             layout='constrained')
+    cnn_fig, cnn_axes = plt.subplots(nrows=1, ncols=3, figsize=(10, 5))
+    res_fig, res_axes = plt.subplots(nrows=1, ncols=3, figsize=(10, 5))
+    cres_fig, cres_axes = plt.subplots(nrows=1, ncols=3, figsize=(10, 5))
+    ccnn_fig, cccn_axes = plt.subplots(nrows=1, ncols=3, figsize=(10, 5))
 
-    create_visualization(df_cnn, 'CNN', axes=axes[0])
-    create_visualization(df_resnet, 'ResNet', axes=axes[1])
-    create_visualization(df_compact, 'Compact', axes=axes[2])
+    create_visualization(df_cnn, 'CNN', axes=cnn_axes)
+    create_visualization(df_resnet, 'ResNet', axes=res_axes)
+    create_visualization(df_compact_res, 'Compact ResNet', axes=cres_axes)
+    create_visualization(df_compact_cnn, 'Compact CNN', axes=cccn_axes)
 
-    fig.set_size_inches(10, 10)
-    fig.savefig(f'{FIGURE_ROOT}accuracy_plots.png')
+    cnn_fig.savefig(f'{FIGURE_ROOT}cnn_accuracy_plots.png')
+    res_fig.savefig(f'{FIGURE_ROOT}res_accuracy_plots.png')
+    cres_fig.savefig(f'{FIGURE_ROOT}compact_res_accuracy_plots.png')
+    ccnn_fig.savefig(f'{FIGURE_ROOT}compact_cnn_accuracy_plots.png')
 
 
 def get_peak_accuracy(data: pd.DataFrame, epoch_type: str) -> tuple:
@@ -114,16 +121,20 @@ def main() -> None:
     # paths to the parquet files
     cnn_path = PARQUET_ROOT + 'cnn/metrics/cnn_metrics.parquet'
     resnet_path = PARQUET_ROOT + 'resnet/metrics/resnet_metrics.parquet'
-    compact_path = PARQUET_ROOT + ('compact_res/metrics/'
-                                   'compact_res_metrics.parquet')
+    compact_res_path = PARQUET_ROOT + ('compact_res/metrics/'
+                                       'compact_res_metrics.parquet')
+    compact_cnn_path = PARQUET_ROOT + ('compact_cnn/metrics/'
+                                       'compact_cnn_metrics.parquet')
+
 
     # have pandas read the parquet files as dataframes
     df_cnn = parquet_to_dataframe(parquet_path=cnn_path)
     df_resnet = parquet_to_dataframe(parquet_path=resnet_path)
-    df_compact = parquet_to_dataframe(parquet_path=compact_path)
+    df_compact_res = parquet_to_dataframe(parquet_path=compact_res_path)
+    df_compact_cnn = parquet_to_dataframe(parquet_path=compact_cnn_path)
 
     # generate and save an accuracy comparison plot
-    accuracy_comparison(df_cnn, df_resnet, df_compact)
+    accuracy_comparison(df_cnn, df_resnet, df_compact_res, df_compact_cnn)
 
     cnn_peak_acc = get_peak_accuracy(df_cnn, 'eval')
     print(f'CNN: {cnn_peak_acc[1]} at epoch {cnn_peak_acc[0]}')
@@ -134,7 +145,7 @@ def main() -> None:
     print(f'ResNet: {resnet_peak_acc[1]} at epoch {resnet_peak_acc[0]}')
 
     print()
-    compact_peak_acc = get_peak_accuracy(df_compact, 'eval')
+    compact_peak_acc = get_peak_accuracy(df_compact_res, 'eval')
     print(f'Compact ResNet: {compact_peak_acc[1]} at'
           f' epoch {compact_peak_acc[0]}')
 
