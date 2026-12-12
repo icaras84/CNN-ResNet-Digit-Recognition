@@ -57,7 +57,7 @@ class ConfusionMatrix:
         """
         Updates the confusion matrix with the predictions and labels made
         by the model (ideally in one epoch).
-        :param predictions: model predictions / outputs
+        :param predictions: model predictions
         :param labels: expected prediction labels
         :return: None
         """
@@ -101,7 +101,7 @@ class ConfusionMatrix:
         :return: confusion matrix normalized for recall analysis
         """
         cm = self._confusion_matrix.to(torch.float64)
-        denom = self._confusion_matrix.sum(dim=1)
+        denom = self._confusion_matrix.sum(dim=1, keepdim=True)
         return cm / denom.clamp(min=1)
 
     def get_precision_norm(self) -> Tensor:

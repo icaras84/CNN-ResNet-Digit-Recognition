@@ -69,8 +69,8 @@ def main() -> None:
     """
 
     # uncomment below comments to train model
-    # mml.seed_everything()
-    # model_loop()
+    mml.seed_everything()
+    model_loop()
 
     # uncomment below to see stats (the parquet file must exist)
     # display_parquet()
