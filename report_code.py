@@ -137,19 +137,21 @@ def get_recall_matrix(data: pd.DataFrame, epoch_type: str, epoch_num: int)\
     return data[mask]["epoch_confusion_matrix"].to_numpy()
 
 
-def recall_off_sig(matrix: np.ndarray) -> list[tuple[int, float]]:
+def recall_off_sig(matrix: np.ndarray, num_classes: int = 10)\
+        -> list[tuple[int, float]]:
     """
     This function gets the most significant value per row (that is not the
     diagonal), and returns a list of tuples indicating which column and what
     the number is per row.
     :param matrix: Recall matrix
+    :param num_classes: number of classes; defaults to 10
     :return: list of tuples (column number, the element)
     """
     off_diag = matrix.copy()
     output = []
 
     # make sure all the diagonals are the smallest non-positive
-    for i in range(10):
+    for i in range(num_classes):
         off_diag[i][i] = 0
 
     row_max = off_diag.argmax(axis=1)
