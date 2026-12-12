@@ -150,7 +150,10 @@ def create_entry(epoch: int, epoch_type: str,
 
 
 def test_create_entry() -> None:
-
+    """
+    Tests the helper function used to create rows of fake data in main.
+    :return: None
+    """
     expected = {
         'epoch_num': 0,
         'epoch_type': 'train',
@@ -195,7 +198,6 @@ def main() -> None:
     test_recall_off_sig()
 
     test_create_entry()
-    # 'epoch_num', 'epoch_type', 'epoch_loss', 'epoch_accuracy', 'epoch_confusion_matrix'
     fake_data = pd.DataFrame([
         create_entry(0, 'train', 1, 0, np.array([1, 2, 3])),
         create_entry(0, 'eval', 1, 0.6, np.array([4, 5, 6])),
