@@ -11,6 +11,7 @@ all external libraries are installed.
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
+import pyarrow as pa
 import numpy as np
 import torch
 import os
@@ -44,6 +45,8 @@ def test_modules() -> None:
     # test pytorch
     x = torch.rand(5, 3)
     print(x)
+
+    print(pa.__version__)
 
 
 def main() -> None:

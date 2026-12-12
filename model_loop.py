@@ -17,17 +17,25 @@ from torch.utils.data import DataLoader
 
 from event_publisher import EventPublisher
 from unified_network import UnifiedNetwork
+import unified_network as unif
 
 # custom type for readability
 RunDevice = torch.device
+
 BatchType = tuple[Tensor, Tensor]
+
 OptimizerType = optim.Optimizer
+
 StatType = tuple[float, float, Tensor]
+
 EpochLogType = TypedDict('EpochLogType', {
     "epoch_num": int,
     "epoch_type": str,
     "epoch_stats": StatType
 })
+
+SaveEvent = tuple[int, unif.UnifiedNetwork]
+
 SchedulerType = torch.optim.lr_scheduler.LRScheduler
 
 
@@ -49,7 +57,7 @@ class ConfusionMatrix:
         """
         Updates the confusion matrix with the predictions and labels made
         by the model (ideally in one epoch).
-        :param predictions: model predictions / outputs
+        :param predictions: model predictions
         :param labels: expected prediction labels
         :return: None
         """
@@ -93,7 +101,7 @@ class ConfusionMatrix:
         :return: confusion matrix normalized for recall analysis
         """
         cm = self._confusion_matrix.to(torch.float64)
-        denom = self._confusion_matrix.sum(dim=1)
+        denom = self._confusion_matrix.sum(dim=1, keepdim=True)
         return cm / denom.clamp(min=1)
 
     def get_precision_norm(self) -> Tensor:
