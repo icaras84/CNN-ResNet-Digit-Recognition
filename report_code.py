@@ -302,10 +302,11 @@ def main() -> None:
     compact_res_peak = get_peak_accuracy(df_compact_res)
     compact_cnn_peak = get_peak_accuracy(df_compact_cnn)
 
-    print(cnn_peak)
-    print(compact_cnn_peak)
-    print(resnet_peak)
-    print(compact_res_peak)
+    print('Format: Epoch, Accuracy, Train and Eval Difference')
+    print(f'CNN peak accuracy stats:            {cnn_peak}')
+    print(f'Compact CNN peak accuracy stats:    {compact_cnn_peak}')
+    print(f'ResNet peak accuracy stats:         {resnet_peak}')
+    print(f'Compact ResNet peak accuracy stats: {compact_res_peak}')
 
     recall_logs(df_cnn, df_resnet, df_compact_res, df_compact_cnn)
 
