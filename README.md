@@ -47,6 +47,10 @@ This file contains a script to partially test `report_code.py`.
 ### `cnn_main.py`, `compact_cnn_main.py`, `resnet_main.py`, and `compact_res_main.py`
 These files are scripts that will train and evaluate the model, record metrics, and save checkpoints. By default, running them will overwrite their appropriate model folder in `data/models`. **DO NOT RUN IF UNSURE.** The time estimate varies, but generally, environments that has an accessible CUDA-capable GPU is faster.
 
+### `pre_process.py`
+
+This file generates some data about the dataset, like how many rows are in there, what are the label distributions, and if there are any NaN rows to clean up.
+
 ### The rest of the files...
 
 The rest of the files are the backbones for this project. In particular, `unified_network.py` is utilized heavily in the `model_loop.py` and `model_main_loop.py`. This class defines the block architecture used in the report.
