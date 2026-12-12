@@ -15,7 +15,7 @@ class TestAccumulator:
     """
     This class stores an internal counter.
     """
-    def __init__(self):
+    def __init__(self) -> None:
         self.counter = 0
 
     def increment(self, step: int) -> None:
@@ -98,7 +98,7 @@ def test_publisher() -> None:
     assert accumulator.counter == 0
 
 
-def main():
+def main() -> None:
     """
     Tests the TestAccumulator class and EventPublisher class.
     :return:

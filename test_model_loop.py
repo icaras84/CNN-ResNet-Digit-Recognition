@@ -146,6 +146,5 @@ def main() -> None:
     print(f"{os.path.basename(__file__)}: All tests passed.")
 
 
-
 if __name__ == "__main__":
     main()
